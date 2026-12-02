@@ -1827,6 +1827,70 @@
     "action": {
       "type": "redirect",
       "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://messenger\\.com/d$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 93,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://messenger\\.com/d[?#].*$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 94,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://messenger\\.com/d/$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 95,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://messenger\\.com/d/[?#].*$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 96,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
         "regexSubstitution": "https://www.facebook.com/messages/\\1"
       }
     },
@@ -1838,7 +1902,7 @@
     }
   },
   {
-    "id": 93,
+    "id": 97,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -1854,7 +1918,7 @@
     }
   },
   {
-    "id": 94,
+    "id": 98,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -1870,7 +1934,7 @@
     }
   },
   {
-    "id": 95,
+    "id": 99,
     "priority": 1,
     "action": {
       "type": "modifyHeaders",
@@ -1892,7 +1956,71 @@
     }
   },
   {
-    "id": 96,
+    "id": 100,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://www\\.messenger\\.com/d$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 101,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://www\\.messenger\\.com/d[?#].*$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 102,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://www\\.messenger\\.com/d/$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 103,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://www\\.messenger\\.com/d/[?#].*$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 104,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -1908,7 +2036,7 @@
     }
   },
   {
-    "id": 97,
+    "id": 105,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -1924,7 +2052,7 @@
     }
   },
   {
-    "id": 98,
+    "id": 106,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -1940,7 +2068,7 @@
     }
   },
   {
-    "id": 99,
+    "id": 107,
     "priority": 1,
     "action": {
       "type": "modifyHeaders",
@@ -1962,7 +2090,71 @@
     }
   },
   {
-    "id": 100,
+    "id": 108,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://m\\.messenger\\.com/d$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 109,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://m\\.messenger\\.com/d[?#].*$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 110,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://m\\.messenger\\.com/d/$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 111,
+    "priority": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://m\\.messenger\\.com/d/[?#].*$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 112,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -1978,7 +2170,7 @@
     }
   },
   {
-    "id": 101,
+    "id": 113,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -1994,7 +2186,7 @@
     }
   },
   {
-    "id": 102,
+    "id": 114,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -2010,7 +2202,7 @@
     }
   },
   {
-    "id": 103,
+    "id": 115,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -2026,7 +2218,7 @@
     }
   },
   {
-    "id": 104,
+    "id": 116,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -2042,7 +2234,7 @@
     }
   },
   {
-    "id": 105,
+    "id": 117,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -2058,7 +2250,7 @@
     }
   },
   {
-    "id": 106,
+    "id": 118,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -2074,7 +2266,7 @@
     }
   },
   {
-    "id": 107,
+    "id": 119,
     "priority": 2,
     "action": {
       "type": "redirect",
@@ -2090,7 +2282,7 @@
     }
   },
   {
-    "id": 108,
+    "id": 120,
     "priority": 2,
     "action": {
       "type": "redirect",

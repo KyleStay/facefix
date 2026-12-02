@@ -42,6 +42,7 @@ def build(mode='store', public_key=None):
         manifest['permissions'] += ['declarativeNetRequestWithHostAccess', 'scripting']
         manifest['host_permissions'] += ['https://messenger.com/*', 'https://www.messenger.com/*', 'https://m.messenger.com/*']
         manifest['declarative_net_request'] = {'rule_resources': [{'id': 'messenger', 'enabled': True, 'path': 'rules/messenger.json'}]}
+        manifest['content_scripts'][0]['css'] = ['post-selection.css']
         manifest['content_scripts'][1]['js'] += ['messenger-config.js', 'messenger-layout.js']
         manifest['content_scripts'][1]['matches'] += ['https://messenger.com/*', 'https://www.messenger.com/*', 'https://m.messenger.com/*']
         manifest['content_scripts'][1]['css'] = ['messenger.css']
@@ -62,9 +63,10 @@ def build(mode='store', public_key=None):
         'diagnostics.js', 'diagnostics.html', 'diagnostics-view.js',
         'messenger-config.js', 'messenger-popup.js',
         *manifest['icons'].values(),
+        *manifest['action']['default_icon'].values(),
     }
     if mode == 'safari':
-        files.update({'messenger-background.js', 'messenger-identity.js', 'messenger-layout.js', 'messenger.css', 'rules/messenger.json'})
+        files.update({'messenger-background.js', 'messenger-identity.js', 'messenger-layout.js', 'messenger.css', 'post-selection.css', 'rules/messenger.json'})
     output = ROOT / 'dist' / f"facefix-{manifest['version']}-{mode}.zip"
     output.parent.mkdir(exist_ok=True)
     with ZipFile(output, 'w', ZIP_DEFLATED) as archive:

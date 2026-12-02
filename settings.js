@@ -4,6 +4,8 @@
   let enabledRevision = 0;
   let diagnosticsRevision = 0;
   let readRevision = 0;
+  const iPhone = globalThis.navigator?.platform === 'iPhone';
+  const updatePostSelection = () => document.documentElement.toggleAttribute('data-facefix-post-selection', enabled);
   function readStatus() {
     let snapshot = null;
     const receive = event => { try { snapshot = JSON.parse(event.detail); } catch {} };
@@ -15,7 +17,13 @@
   chrome.runtime.onMessage.addListener((message, sender, reply) => {
     if (sender.id === chrome.runtime.id && message?.type === 'facefix-status') reply({bridge:true,bridgeVersion:chrome.runtime.getManifest().version,guard:readStatus()});
   });
-  const publish = () => document.dispatchEvent(new CustomEvent('facefix-settings', {detail: enabled}));
+  const publish = () => {
+    if (iPhone) {
+      if (document.documentElement) updatePostSelection();
+      else document.addEventListener('DOMContentLoaded', updatePostSelection, {once:true});
+    }
+    document.dispatchEvent(new CustomEvent('facefix-settings', {detail: enabled}));
+  };
   const publishDiagnostics = () => document.dispatchEvent(new CustomEvent('facefix-diagnostics-settings', {detail: diagnosticsEnabled}));
   document.addEventListener('facefix-ready', () => { publish(); publishDiagnostics(); });
   document.addEventListener('facefix-diagnostic', event => {

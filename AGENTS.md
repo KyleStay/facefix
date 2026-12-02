@@ -35,6 +35,7 @@ Kyle’s standing instruction is to include rollout to the existing **Facefix Be
 internal group (`5c21b794-3131-46c0-a8cf-b92e786a33dc`, app `6826421811`) whenever
 he requests a TestFlight update. This includes assigning the verified new iOS
 and macOS builds to that group without another routine confirmation. Verify the
-current group identity and membership before rollout; new groups or recipients
-need separate authorization. Preserve upload receipts and honor enforced
-approval controls.
+current group identity and confirm the authorized tester recorded in the local
+TestFlight receipts can access each new build. Preserve upload receipts and
+honor enforced approval controls. New groups or recipients require separate
+authorization.

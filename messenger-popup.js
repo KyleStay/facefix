@@ -1,6 +1,8 @@
 (() => {
   if (!chrome.runtime.getManifest().declarative_net_request) return;
   const config = FacefixMessenger;
+  const facebookOrigins = ['https://facebook.com/*', 'https://*.facebook.com/*'];
+  const legacyOrigins = config.sites.filter(site => /messenger\.com$/.test(new URL(site).hostname)).map(site => site + '/*');
   const section = document.querySelector('#messenger');
   const status = document.querySelector('#messenger-status');
   const open = document.querySelector('#open-messages');
@@ -21,9 +23,11 @@
   open.addEventListener('click', async () => {
     try {
       // Must be the first API call in the user gesture. Safari can grant www
-      // while still denying m; redirects require access to both endpoints.
-      const granted = await chrome.permissions.request({origins: ['https://facebook.com/*', 'https://*.facebook.com/*']});
-      if (!granted) {
+      // while still denying Messenger; redirects require both endpoints.
+      const granted = await chrome.permissions.request({origins: [...facebookOrigins, ...legacyOrigins]});
+      // Legacy links need Messenger access, but direct Facebook messaging does
+      // not. Keep the direct inbox available if only Facebook was granted.
+      if (!granted && !(await chrome.permissions.contains({origins: facebookOrigins}))) {
         status.textContent = 'Allow Facefix on Facebook websites to open desktop Messages. Tap Open Messages to try again.';
         return;
       }

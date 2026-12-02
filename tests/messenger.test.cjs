@@ -68,7 +68,7 @@ test('Safari request patterns avoid unsupported alternatives and noncapturing gr
 function redirect(url) {
   for (const rule of rules.filter(rule=>rule.action.type==='redirect')) {
     const pattern = new RegExp(rule.condition.regexFilter);
-    if (pattern.test(url)) return url.replace(pattern,rule.action.redirect.regexSubstitution.replace(/\\(\d)/g,'$$$1'));
+    if (pattern.test(url)) return rule.action.redirect.url || url.replace(pattern,rule.action.redirect.regexSubstitution.replace(/\\(\d)/g,'$$$1'));
   }
   return url;
 }
@@ -103,8 +103,26 @@ test('mobile message links canonicalize exact trusted origins and retain thread/
     'https://attacker.test/messages/','https://messenger.com.attacker.test/t/123']) assert.equal(config.canonicalMessagesURL(url),null);
 });
 
-test('Open Messages requests both Facebook host forms during the click gesture before navigation', async () => {
-  let granted=false;
+test('Messenger desktop handoff entries bypass /d and discard mobile SSO parameters', () => {
+  const config=configured().FacefixMessenger;
+  for (const host of ['messenger.com','www.messenger.com','m.messenger.com']) {
+    for (const path of ['/d','/d/']) {
+      const url=`https://${host}${path}?disable_redirect=0&browser_name=MobileSafari&mb=fixture-token&source=mtouch_diode#fixture`;
+      assert.equal(config.canonicalMessagesURL(url),config.home);
+      assert.equal(redirect(url),config.home);
+      assert.equal(redirect(`https://${host}${path}`),config.home);
+    }
+  }
+  for (const url of ['https://www.facebook.com/d/','https://www.messenger.com/different/',
+    'https://www.messenger.com/login/?next=/d/','https://messenger.com.attacker.test/d/']) {
+    assert.equal(redirect(url),url);
+    assert.equal(config.canonicalMessagesURL(url),null);
+  }
+});
+
+test('Open Messages requests both redirect endpoints but permits a Facebook-only direct inbox', async () => {
+  let granted=false, existingFacebook=false;
+  const request={origins:['https://facebook.com/*','https://*.facebook.com/*','https://messenger.com/*','https://www.messenger.com/*','https://m.messenger.com/*']};
   const calls=[], handlers={};
   const nodes=new Map();
   for(const id of ['#messenger','#messenger-status','#open-messages','#reload-messages','#check-messages']) {
@@ -112,18 +130,21 @@ test('Open Messages requests both Facebook host forms during the click gesture b
   }
   const context=configured({window:{close(){}},document:{querySelector:id=>nodes.get(id)},chrome:{
     runtime:{getManifest:()=>({declarative_net_request:{}}),async sendMessage(){calls.push('setup');return {ok:true,enabled:true};}},
-    permissions:{async request(value){calls.push(plain(value));return granted;}},
+    permissions:{async request(value){calls.push(plain(value));return granted;},async contains(value){assert.deepEqual(plain(value),{origins:request.origins.slice(0,2)});calls.push('check-facebook-access');return existingFacebook;}},
     storage:{onChanged:{addListener(){}}},tabs:{async query(){calls.push('query');return [{id:1,url:'https://m.facebook.com/'}];},async update(id,value){calls.push(value.url);}}
   }});
   vm.runInContext(read('messenger-popup.js'),context);
   await settle();calls.length=0;
   await handlers['#open-messages']();
-  assert.deepEqual(calls,[{origins:['https://facebook.com/*','https://*.facebook.com/*']}]);
+  assert.deepEqual(calls,[request,'check-facebook-access']);
   assert.match(nodes.get('#messenger-status').textContent,/Allow Facefix/);
   assert.equal(nodes.get('#open-messages').disabled,false,'denial can be retried');
   granted=true;calls.length=0;
   await handlers['#open-messages']();
-  assert.deepEqual(calls,[{origins:['https://facebook.com/*','https://*.facebook.com/*']},'setup','query','https://www.facebook.com/messages/']);
+  assert.deepEqual(calls,[request,'setup','query','https://www.facebook.com/messages/']);
+  granted=false;existingFacebook=true;calls.length=0;
+  await handlers['#open-messages']();
+  assert.deepEqual(calls,[request,'check-facebook-access','setup','query','https://www.facebook.com/messages/']);
 });
 
 async function worker({stored = true, registered = [], rulesEnabled = true} = {}) {

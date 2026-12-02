@@ -103,13 +103,24 @@ async function run() {
     await browser.send('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:true,screenWidth:390,screenHeight:844}, page);
     await browser.send('Emulation.setUserAgentOverride', {userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1',platform:'iPhone'}, page);
     const fixture = await fs.readFile(path.join(root,'tests/promotion-messenger-fixture.html'),'utf8');
+    const legacyErrorFixture = await fs.readFile(path.join(root,'tests/messenger-error-fixture.html'),'utf8');
+    const feedFixture = await fs.readFile(path.join(root,'tests/feed-collapse-fixture.html'),'utf8');
+    const postFixture = await fs.readFile(path.join(root,'tests/post-selection-fixture.html'),'utf8');
+    const fixtures = new Map([
+      ['?fixture=feed-collapse', feedFixture], ['?fixture=post-selection', postFixture]
+    ]);
+    let legacyErrorDocuments = 0;
     const pausedErrors = [];
     browser.on('Fetch.requestPaused', (request, session) => {
       if (session !== page) return;
+      const url = new URL(request.request.url);
+      const legacyError = url.hostname.endsWith('messenger.com') && /^\/d\/?$/.test(url.pathname);
+      const documentBody = legacyError ? legacyErrorFixture : fixtures.get(url.search) ?? fixture;
+      if (legacyError) legacyErrorDocuments++;
       browser.send('Fetch.fulfillRequest', {requestId:request.requestId,responseCode:200,responseHeaders:[
         {name:'Content-Type',value:'text/html; charset=utf-8'},
         {name:'Content-Security-Policy',value:"default-src 'self'; style-src 'unsafe-inline'"}
-      ],body:Buffer.from(fixture).toString('base64')}, page).catch(error=>pausedErrors.push(error.message));
+      ],body:Buffer.from(documentBody).toString('base64')}, page).catch(error=>pausedErrors.push(error.message));
     });
     await browser.send('Fetch.enable', {patterns:[{urlPattern:'https://*.facebook.com/*',resourceType:'Document'}, {urlPattern:'https://*.messenger.com/*',resourceType:'Document'}, {urlPattern:'https://messenger.com/*',resourceType:'Document'}]}, page);
     await browser.send('Page.navigate', {url:'https://www.facebook.com/messages/t/fixture'}, page);
@@ -195,6 +206,32 @@ async function run() {
     await wait(page,'location.href === "https://www.facebook.com/messages/?folder=inbox" && navigator.platform === "MacIntel"');
     results.push('Legacy mobile inbox navigation is redirected to desktop Messages before loading');
 
+    await browser.evaluate(page,'history.pushState({}, "", "/groups/fixture")');
+    await wait(page,'!document.documentElement.classList.contains("facefix-messenger")');
+    await browser.evaluate(page,`const link=document.createElement('a');link.href='https://www.messenger.com/d/?browser_name=MobileSafari&mb=fixture-token&source=mtouch_diode';link.textContent='Messages';document.body.append(link);link.click()`);
+    await wait(page,'location.href === "https://www.facebook.com/messages/" && navigator.platform === "MacIntel"');
+    assert.equal(legacyErrorDocuments,0);
+    await browser.send('Page.navigate',{url:'https://www.messenger.com/d/?disable_redirect=0&mb=fixture-token&source=mtouch_diode'},page);
+    await wait(page,'location.href === "https://www.facebook.com/messages/" && document.querySelector("#composer")');
+    assert.equal(legacyErrorDocuments,0);
+    results.push('Mobile jewel /d handoff clicks and direct requests bypass the error endpoint and discard SSO parameters');
+
+    await browser.evaluate(popup,'chrome.declarativeNetRequest.updateEnabledRulesets({disableRulesetIds:["messenger"]})');
+    await browser.send('Page.navigate',{url:'https://www.messenger.com/d/?mb=fixture-token'},page);
+    await wait(page,'location.href === "https://www.facebook.com/messages/" && document.querySelector("#composer")');
+    assert.equal(legacyErrorDocuments,1);
+    results.push('An already-served /d Error document recovers through content navigation when request redirect is unavailable');
+
+    await browser.evaluate(popup,'chrome.storage.local.set({enabled:false})');
+    await wait(page,'navigator.platform === "iPhone"');
+    await browser.send('Page.navigate',{url:'https://www.messenger.com/d/?mb=fixture-token'},page);
+    await wait(page,'document.title === "Error" && document.querySelector(".core #back")');
+    await new Promise(resolve=>setTimeout(resolve,300));
+    assert.equal(await browser.evaluate(page,'location.pathname'),'/d/');
+    await browser.evaluate(popup,'chrome.storage.local.set({enabled:true})');
+    await wait(page,'location.href === "https://www.facebook.com/messages/" && document.querySelector("#composer")');
+    results.push('Pause preserves the supplied legacy error document; resume recovers to the clean inbox URL');
+
     await browser.send('Emulation.setDeviceMetricsOverride', {width:980,height:844,deviceScaleFactor:1,mobile:false,screenWidth:980,screenHeight:844}, page);
     await wait(page,'!document.documentElement.classList.contains("facefix-messenger")');
     assert.notEqual(await browser.evaluate(page,'getComputedStyle(document.querySelector("#sidebar")).display'),'none');
@@ -202,6 +239,80 @@ async function run() {
     await browser.send('Page.navigate', {url:'https://www.messenger.com/e2ee/t/123?ref=fixture'}, page);
     await wait(page, 'location.href === "https://www.facebook.com/messages/e2ee/t/123?ref=fixture"');
     results.push('Actual declarative redirect preserves encrypted-thread IDs and query parameters');
+
+    // Model pre-anchoring iPhone Safari. The fixture disables Chromium's native
+    // anchoring, and this probe override enables Facefix's compatibility path.
+    await browser.send('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:true,screenWidth:390,screenHeight:844}, page);
+    await browser.send('Page.addScriptToEvaluateOnNewDocument', {source:`
+      if (location.search === '?fixture=feed-collapse') {
+        const supports = CSS.supports.bind(CSS);
+        CSS.supports = (...args) => args[0] === 'overflow-anchor' ? false : supports(...args);
+      }
+    `}, page);
+    await browser.send('Page.navigate', {url:'https://m.facebook.com/?fixture=feed-collapse'}, page);
+    await wait(page, 'document.querySelector("#reading") && !CSS.supports("overflow-anchor", "auto")');
+    const sampleFeed = command => browser.evaluate(page, `(async () => {
+      ${command}
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return {y:scrollY, top:document.querySelector('#reading').getBoundingClientRect().top};
+    })()`);
+    await sampleFeed('scrollTo(0, 840)');
+    await browser.send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{x:180,y:400}]}, page);
+    const beforeCollapse = await sampleFeed('');
+    const afterCollapse = await sampleFeed(`
+      scrollBy(0, 35);
+      document.querySelector('#blocked').style.display='none';
+    `);
+    assert.equal(afterCollapse.top, beforeCollapse.top - 35,
+      `visible post must move only by the 35px scroll, measured ${afterCollapse.top - beforeCollapse.top}px`);
+    const below = await sampleFeed("document.querySelector('#tail').style.display='none'");
+    assert.deepEqual(below, afterCollapse, 'a collapse below the viewport must not scroll the feed');
+    const ordinary = await sampleFeed('scrollBy(0, 45)');
+    assert.equal(ordinary.top, below.top - 45, 'ordinary scrolling must leave the new offset alone');
+    await browser.evaluate(popup,'chrome.storage.local.set({enabled:false})');
+    await wait(page, `(() => {
+      let enabled;
+      document.addEventListener('facefix-status', event => {enabled = JSON.parse(event.detail).enabled}, {once:true});
+      document.dispatchEvent(new Event('facefix-status-request'));
+      return enabled === false;
+    })()`);
+    await sampleFeed(`
+      document.querySelector('#blocked').style.display='';
+      document.querySelector('#tail').style.display='';
+      scrollTo(0, 840);
+    `);
+    const pausedCollapse = await sampleFeed("document.querySelector('#blocked').style.display='none'");
+    assert.deepEqual(pausedCollapse, {y:840, top:-320}, 'pause must stop feed corrections');
+    await browser.send('Input.dispatchTouchEvent', {type:'touchCancel',touchPoints:[]}, page);
+    results.push('iPhone feed model preserves the 35px scroll through a 420px collapse, plus ordinary scroll, below-viewport changes and pause');
+
+    await browser.send('Page.navigate', {url:'https://m.facebook.com/?fixture=post-selection'}, page);
+    await wait(page, 'document.querySelector("#mobile-copy")');
+    const selectionState = () => browser.evaluate(page, `(() => {
+      const node = document.querySelector('#mobile-copy');
+      const {x,y,width,height} = node.getBoundingClientRect();
+      return {
+        hit:document.elementFromPoint(x + width / 2, y + height / 2)?.id,
+        mobile:getComputedStyle(node).userSelect,
+        comet:getComputedStyle(document.querySelector('#comet-copy')).userSelect,
+        link:getComputedStyle(document.querySelector('#post-link')).userSelect,
+        reaction:getComputedStyle(document.querySelector('#reaction')).pointerEvents,
+        draft:document.querySelector('#editor').textContent,
+        outside:getComputedStyle(document.querySelector('#outside')).userSelect
+      };
+    })()`);
+    const selectionPaused = await selectionState();
+    assert.equal(selectionPaused.hit, 'decoration');
+    assert.equal(selectionPaused.mobile, 'none');
+    await browser.evaluate(popup, 'chrome.storage.local.set({enabled:true})');
+    await wait(page, 'getComputedStyle(document.querySelector("#comet-copy")).userSelect === "text"');
+    assert.deepEqual(await selectionState(), {
+      ...selectionPaused, hit:'mobile-copy', mobile:'text', comet:'text'
+    });
+    await browser.evaluate(popup, 'chrome.storage.local.set({enabled:false})');
+    await wait(page, 'getComputedStyle(document.querySelector("#mobile-copy")).userSelect === "none"');
+    assert.deepEqual(await selectionState(), selectionPaused);
+    results.push('iPhone post text becomes selectable through a decorative overlay and pause restores site styles');
     assert.deepEqual(pausedErrors, []);
     assert.deepEqual(runtimeErrors, []);
   } catch (error) {
