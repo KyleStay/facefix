@@ -40,7 +40,15 @@ class Packaging(unittest.TestCase):
                 self.assertFalse(any('ownership' in n for n in z.namelist()))
                 if mode=='replacement':self.assertEqual(build.extension_id(m['key']),build.PRODUCTION_ID)
                 self.assertFalse(any('private' in n or n.endswith('.pem') for n in z.namelist()))
-                resources=list(m['icons'].values())+[m['background']['service_worker'],m['action']['default_popup']]
+                actions=m['action']['default_icon']
+                self.assertEqual(actions,{str(n):f'icons/toolbar-{n}.png' for n in (16,24,32)})
+                self.assertEqual(m['icons'],original['icons'])
+                for size, icon in actions.items():
+                    data=z.read(icon)
+                    self.assertEqual(data,(build.ROOT/icon).read_bytes())
+                    self.assertEqual(data[:16],b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR')
+                    self.assertEqual((int.from_bytes(data[16:20],'big'),int.from_bytes(data[20:24],'big')),(int(size),int(size)))
+                resources=list(m['icons'].values())+list(actions.values())+[m['background']['service_worker'],m['action']['default_popup']]
                 for script in m['content_scripts']:resources+=script.get('js',[])+script.get('css',[])
                 for n in resources:self.assertTrue(z.read(n))
                 self.assertIsNone(z.testzip())

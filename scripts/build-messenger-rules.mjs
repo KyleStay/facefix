@@ -35,6 +35,11 @@ for (const host of facebook) {
 for (const host of messenger) {
   const prefix = `^https://${escape(host)}/`;
   add({type: 'modifyHeaders', requestHeaders: headers}, prefix, ['main_frame', 'sub_frame', 'xmlhttprequest']);
+  for (const route of ['d', 'd/']) {
+    for (const end of ['$', '[?#].*$']) {
+      add({type: 'redirect', redirect: {url: config.home}}, prefix + route + end, ['main_frame'], 2);
+    }
+  }
   add({type: 'redirect', redirect: {regexSubstitution: 'https://www.facebook.com/messages/\\1'}},
     prefix + '([?#].*)?$', ['main_frame'], 2);
   for (const route of ['t/', 'e2ee/t/']) {

@@ -1,7 +1,7 @@
 # Safari acceptance
 
-Candidate1.6.1, native build7. App `co.staytech.facefix.safari`, extension
-`.Extension`, team `TF2BG2VDPD`. This is source integration, not a release upload.
+Source candidate 1.6.4, native build 10. App `co.staytech.facefix.safari`, extension
+`.Extension`, team `TF2BG2VDPD`. The iOS TestFlight build is 1.6.2 (8).
 
 ## Verification layers
 
@@ -55,13 +55,14 @@ request must verify them before considering any additional upload.
 ## Repeatable simulator smoke test
 
 Install the app on a dedicated simulator and open
-`https://www.facebook.com/messages/` with `xcrun simctl openurl`. Generate the
+`https://www.messenger.com/d/` with `xcrun simctl openurl`. Generate the
 runner with `xcodegen generate --spec tests/iOS/project.yml`, then run
 `xcodebuild -project tests/iOS/FacefixQA.xcodeproj -scheme FacefixQA -destination
 'platform=iOS Simulator,id=<owned-UDID>' -derivedDataPath build/Facefix-QA test`.
 It enables Facefix through Safari's normal controls, grants access only to the
-current website, checks successful setup, opens Messages, and checks page-visible
-identity. It does not log in or send messages. Use a dedicated unsigned-in
+current website, checks successful setup, opens Messages, grants both website
+origins, checks page-visible identity, then submits a sanitized legacy /d URL
+and verifies its clean Facebook destination. It does not log in or send messages. Use a dedicated unsigned-in
 simulator; this test changes its Safari extension permission.
 
 ## October 26 candidate result
@@ -112,4 +113,67 @@ runner was used without disturbing that agent or the desktop. A subsequent
 standalone-button detection adjustment was covered by the final Chromium run;
 the native smoke does not exercise production app bars. iOS Simulator and
 unsigned Mac builds pass. Source/native identifiers and privacy/native Swift
-sources are retained. No1.6.1 upload or rollout has occurred.
+sources are retained. These checks preceded release.
+
+The iOS1.6.1(7) update was subsequently uploaded once, processed, assigned to
+Facefix Beta and verified Testing on October 26, 2026.
+Apple subsequently confirmed that member installed 1.6.1 (7) on iPhone 17 Pro;
+the reported /d/ error exposed the regression below. The existing Mac1.6.0(6) beta is unchanged.
+Release receipts/proof are in `artifacts/facefix-1.6.1/`. The signed-in acceptance
+items above remain unverified.
+
+## 1.6.2 legacy Messenger entry regression
+
+The supplied production error document came from Messenger's exact `/d/`
+mobile handoff, which the earlier route rules did not cover. The fix maps exact
+`/d` and `/d/` on the three declared Messenger origins to the clean Facebook
+inbox and drops the handoff query/hash. Facebook link interception uses the same
+mapping. A bounded content fallback recovers an already-loaded Meta Error
+page only on that legacy route, with the supplied error structure and no
+credential/editable controls; pausing Facefix disables recovery.
+
+Open Messages requests the already-declared Facebook and Messenger origins.
+Safari redirects require access to both endpoints. Direct Facebook inbox entry
+remains available if Facebook was granted and Messenger was declined. There are
+no new manifest permissions or app/extension identifiers.
+
+Local checks pass 46 Node and 15 Python tests. All 14 isolated Chromium extension
+scenarios pass, including the /d redirect, query removal, cached error recovery
+and pause/resume, with zero runtime errors and zero remaining browser
+PIDs/profiles. The installed WebKit compiler accepts all 120 generated rules.
+The signed iOS archive/export verifies all 24 audited runtime resources.
+
+Native iPhone Safari QA passes one XCTest with zero failures on the dedicated
+iPhone17 Pro/iOS26.2 simulator. The test grants both hosts through Open Messages,
+asserts that Safari submits the exact sanitized /d fixture URL, and verifies a
+www.facebook.com login/messages destination without the `mb` handoff parameter.
+Receipt: `artifacts/messenger-d-fix/safari-d-route-host-grants.xcresult`.
+Earlier failed diagnostics remain preserved separately; they are not counted
+as passes. Qorvex's fixed agent port belonged to another project, so the existing
+background XCTest fallback was used. The owned QA session and disposable
+simulator were cleaned up without disturbing that project's agent.
+
+This establishes route recovery and desktop identity on real Safari. It does
+not establish signed-in inbox behavior, message delivery, attachments, encrypted
+history, or removal of the exact signed-in production app bar. Apple confirmed
+the tester installed 1.6.1 (7); their reported error is evidence that the prior
+release's login smoke test did not cover the actual mobile handoff.
+
+The corrected iOS 1.6.2 (8) package was uploaded once, processed, assigned to the
+existing Facefix Beta group, and verified Testing on
+October 26, 2026. Notes, recipient membership, archive hashes, upload receipt and
+Testing-state screenshots are preserved in `artifacts/facefix-1.6.2/`. Mac stays
+1.6.0 (6). Availability is verified; installation of 8 and signed-in account
+acceptance remain user steps.
+
+## 1.6.4 iPhone feed checks
+
+On an iPhone 17 Pro simulator running iOS 26.2, a 420 px cached-card collapse
+above the viewport moved the visible post 455 px during a 35 px scroll.
+With Facefix active, the same scenario moved the post 35 px. On a separate
+fixture in Safari, long-pressing the covered post text initially failed to
+select it. With the fix active, Safari selected the word and showed Copy.
+
+Isolated Chromium checks cover scroll and selection, including pause, changes
+below the viewport, and preservation of nearby controls and drafts. Signed-in
+Facebook behavior and the exact production post markup still need verification.

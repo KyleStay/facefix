@@ -16,9 +16,9 @@
     "co.staytech.facefix.safari",
     "co.staytech.facefix.safari.Extension"
   ],
-  "version": "1.6.1",
+  "version": "1.6.4",
   "runtime_resources_unchanged": true,
-  "runtime_validation": "1.6.1/build7: iPhone 17 Pro, iOS26.2 simulator Safari setup, Open Messages permission request and desktop identity on real Facebook login passed (artifacts/safari-161-qa.xcresult). Final standalone-bar adjustment verified in disposable Chromium only. Signed-in inbox/production app-bar DOM remain unverified.",
+  "runtime_validation": "iOS 26.2 Safari fixtures verified post selection and feed collapse for the pre-landing implementation. Signed-in Facebook remains unverified.",
   "resource_sha256": {
     "app-prompts.js": "eb52d2d6cc0f0557c5d40fdc466d39345bc19fdc938faad52450c3d56d160f6d",
     "background.js": "926df4909ef23d13048b0625fd11051ff46d510ebd432f496c5aa200f0fe24d7",
@@ -26,23 +26,27 @@
     "diagnostics-view.js": "d07e42379439ba743c9b55750e8067413f4b2535f5b0e2a113e63b8252cd34f4",
     "diagnostics.html": "dc9b7fea51fd1d062ae4c4e8cb2b34b9bf30c2bc0dc30af3aa2b27e2f13ae5f3",
     "diagnostics.js": "a5fd3e0b02c8f672ce8e6937cb818a11cb8eaf3d561afbfa705b4475a698be31",
-    "guard.js": "7a9ae9c10de05cbd735fe1598ab7bba99f639e3a7bc08a3f39bb5364833534d7",
+    "guard.js": "61293e0431b8ad7e9963654163d334b3c70eba7f1f8573d0b1f47172da9dcb46",
     "icons/icon-128.png": "510d3e78176e90bc953e000a42dc57f55191b364bf851ab45677e61128290e1b",
     "icons/icon-16.png": "8668371a4e17f93d286461b373e8cad49758c9b796525dda96fdd159b0644a82",
     "icons/icon-32.png": "2671858d31c4b57cd7cf57e2870b47a6a598bfa0548c4924b82e10319a0fd75c",
     "icons/icon-48.png": "70cd76f15550dba7f231771592ac54ade48c0dba1a4a7befbf0128e88c002de2",
-    "manifest.json": "69dc2090f161b5db2147d8ab8280975debdbf4f0ffa430741bbbd97ec3b6b5e3",
+    "icons/toolbar-16.png": "b33abac0bb9b4e41474178c0372878812fcac887e18b844b4e24d073d5a1c6a9",
+    "icons/toolbar-24.png": "2f2452ee24e6dd9d8a463882a4f81af4cb3196af57783e0a3d46262d2dd10f0b",
+    "icons/toolbar-32.png": "0b5ce3ff5cd9b2b56af26451168f0ae46a4627eb34a6b4d63f2be9340fafd1f4",
+    "manifest.json": "d297a2f3a8fb7553c27eb9e2cff4d8cc8b872987c2aae6233477a214a734a9f2",
     "messenger-background.js": "b529f5c246663c050c48236e026b408febaef1e0e6976c1872817a1fbc6ffb8b",
-    "messenger-config.js": "d0aef08282ef5c9199249dc489acd944dc0c38c5775ca2db9f3eec371c36615d",
-    "messenger-identity.js": "eac8f541a0f2ebaed7909122903bc4d6ff4e2e71dcb5d8066b6b44c56afb6d1d",
-    "messenger-layout.js": "634c0313b3b38dd17bf7d5ce1eeda9a489a972f5d754938bc0ee80e26e07e3c7",
-    "messenger-popup.js": "8cc61f9d1fad9d5d874401516b324ec7ae42b129ae9ca04daffa2eb8e16b9dcb",
+    "messenger-config.js": "c886308e468430d2bda5f7b14ca2ce4f1059f7d902df7a3cfbc8eae506303225",
+    "messenger-identity.js": "1140df3b56c6d49638af94d0d6274bc5a4b0b6edc1c19d1288ba9a68f72a623d",
+    "messenger-layout.js": "47981199432cc7aa80319315c6b2a2f68be35bd2a98b3dc16939b9eee7d7e3af",
+    "messenger-popup.js": "c8f787a590e883d5b6b656e5de7541d8dff35143e647f1f26ba93a9cbc8c4f5f",
     "messenger.css": "562905bdace19ee79dead2bde1ec11d91c6f8e17f9b297009cee5b1d96cc2fdf",
-    "popup.html": "b6af8ac288448bc4b2978831eab5a524668e1842b77f5e7665cb0b2d3e2dd23d",
+    "popup.html": "cc446f96c0e5d97fce2416bf387d41c5a9079cbcacc80bccdc0eeda63f43148f",
     "popup.js": "28af75417afb524eba2513949573912c8f35f4e9926f8f457b3a8a1f638d2468",
+    "post-selection.css": "0cb3c4eb56b1220e929edc62bbe91fdfc16012cf0e9d7883045fada0d9033ad5",
     "privacy.html": "da0ac7d14b4a391b602e618aa5cf05dd9e41ff03e92b4a358f4d143a957f52d4",
-    "rules/messenger.json": "830e6c1e40abf9917c5bdf6714e9c323af3ad6e47be99412283ed24c105ef218",
-    "settings.js": "4678e44e39c36cc279dbd347a4fd966bdd66c373e76a2c0c31469e26e55164e4",
+    "rules/messenger.json": "25bbd9c6e2fb8fd7fe91ca9b781f24fe328acdc8c2624c05573c9902ed9db85d",
+    "settings.js": "331bf6ccebddd80f8929b1fa22e3827caed03f68eebc7738036d50ebcaaceb59",
     "timers.js": "839c955c6367431b7fc917bd410a9c63a087c8a47deae9d1a2602cae988bfaa6"
   },
   "testflight_metadata": {
@@ -79,8 +83,8 @@
     "processing_complete": true
   },
   "native_builds": {
-    "ios": "7",
-    "macos": "7"
+    "ios": "10",
+    "macos": "10"
   },
   "historical_beta": {
     "version": "1.5.0",
@@ -110,5 +114,50 @@
     "verified_at": "2026-10-26T22:35:51.789818+00:00",
     "macos_build_number": "CURRENT_PROJECT_VERSION=6 archive override; project default5",
     "source_commit": "0b9391877f497c098b92d3670978f68d426198c1"
-  }
+  },
+  "ios_testflight_release": {
+    "version": "1.6.2",
+    "platform": "ios",
+    "build": "8",
+    "app_store_connect_id": "6826421811",
+    "apple_build_id": "0435d283-016d-4de6-b615-2d801fa2a89f",
+    "group": "Facefix Beta",
+    "group_id": "5c21b794-3131-46c0-a8cf-b92e786a33dc",
+    "tester_count": 1,
+    "status": "Testing",
+    "verified_at": "2026-10-27T03:16:35.705727+00:00",
+    "source_base_commit": "f879862d809b0df06ba47e48d51a2ae47c0c6eb1",
+    "source_state": "Uncommitted working tree; exact runtime resource hashes in prepared.json",
+    "runtime_resource_subject": "Facefix1.6.2-ios8-resources-74b06cea0e0c4ea752425b8de4cb249155bbcd9af3c986bb269292e15963a363",
+    "ipa_sha256": "00f4fa517d9dcac6c5dec97b7fbc61a3af120615ed8e0a5078724bffa1bbeb65",
+    "archive": "build/TestFlight-1.6.2/ios-build8-r2/Facefix.xcarchive",
+    "ipa": "build/TestFlight-1.6.2/ios-build8-r2/Export/Facefix.ipa",
+    "notes_saved": true,
+    "proof": "artifacts/facefix-1.6.2/facefix-beta-testing.jpg",
+    "macos_current": "1.6.0 (6) remains Testing; no new Mac upload",
+    "native_qa": "1 passed, 0 failed; Safari legacy /d entry reaches clean Facebook login/messages route; both-host grants verified",
+    "manual_qa": "Signed-in inbox, send/receive, history, attachments and exact production app bar remain unverified",
+    "test_receipt": "artifacts/messenger-d-fix/verification.json"
+  },
+  "ios_testflight_release_history": [
+    {
+      "version": "1.6.1",
+      "platform": "ios",
+      "build": "7",
+      "app_store_connect_id": "6826421811",
+      "apple_build_id": "0445afb6-ec63-49ff-819f-fe6b949544bb",
+      "group": "Facefix Beta",
+      "group_id": "5c21b794-3131-46c0-a8cf-b92e786a33dc",
+      "tester_count": 1,
+      "status": "Testing",
+      "verified_at": "2026-10-27T00:54:26.208197+00:00",
+      "source_commit": "f879862d809b0df06ba47e48d51a2ae47c0c6eb1",
+      "runtime_resource_subject": "Facefix1.6.1-ios7-resources-9beec6a84bad4e7f65067f387d238b29f555c327741be3fb04db4042190a3c35",
+      "ipa_sha256": "51262a66126f9cf804a15f195b59f0fea6944dbd05f9e9e4f078623bf5e974ef",
+      "notes_saved": true,
+      "proof": "artifacts/facefix-1.6.1/facefix-beta-testing.jpg",
+      "macos_current": "1.6.0(6) remains Testing; no new Mac upload",
+      "manual_qa": "Signed-in production app-bar/inbox/send/receive/attachments/history and MacSafari runtime remain unverified"
+    }
+  ]
 }

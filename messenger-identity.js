@@ -21,8 +21,16 @@ const FacefixMessenger = Object.freeze({
       return this.isSupportedURL(value) && (/messenger\.com$/.test(url.hostname) || /^\/(?:messages(?:\.php)?|messenger)(?:\/|$)/.test(url.pathname));
     } catch { return false; }
   },
+  isLegacyEntry(value) {
+    if (!this.isSupportedURL(value)) return false;
+    const url = new URL(value);
+    return /messenger\.com$/.test(url.hostname) && /^\/d\/?$/.test(url.pathname);
+  },
   canonicalMessagesURL(value) {
     if (!this.isMessages(value)) return null;
+    // Mobile Facebook's jewel uses /d with one-time SSO handoff parameters.
+    // Those belong to the retired entry, not the Facebook web inbox.
+    if (this.isLegacyEntry(value)) return this.home;
     const url = new URL(value);
     if (/messenger\.com$/.test(url.hostname)) {
       if (url.pathname !== '/' && !/^\/(?:e2ee\/)?t\//.test(url.pathname)) return null;

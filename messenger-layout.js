@@ -60,6 +60,13 @@
   const observer = new MutationObserver(() => schedule());
   function refresh() {
     scheduled = null;
+    // An already-open/cached legacy error document may predate request rules.
+    // Recover only the known /d entry and Meta's supplied error-page structure.
+    if (enabled && active && config.isLegacyEntry(location.href) && document.title === 'Error' &&
+        document.querySelector('.core a#back') && !document.querySelector('form, input, textarea, [contenteditable]')) {
+      location.replace(config.home);
+      return;
+    }
     const phone = innerWidth <= 700 || screen.width <= 700;
     if (!enabled || !active || !document.body || !phone || !config.isMessages(location.href)) {
       observer.disconnect(); restore(); return;

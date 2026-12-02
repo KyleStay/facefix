@@ -15,6 +15,13 @@
   let lastRecoveryAt = -Infinity;
   let lastScrollY = scrollY;
   let lastFailedRecovery = -Infinity;
+  let feedFrame = null;
+  let feedAnchor = null;
+  let feedURL = '';
+  let nextFeedLookup = 0;
+  // Safari without native scroll anchoring needs help when a blocker collapses
+  // an already-rendered card. Browsers with native anchoring handle that themselves.
+  const needsFeedAnchoring = window.navigator?.platform === 'iPhone' && !window.CSS?.supports('overflow-anchor', 'auto');
   const trace = (kind, details = {}) => {
     if (diagnosticsEnabled) document.dispatchEvent(new CustomEvent('facefix-diagnostic', {detail: JSON.stringify({kind, details})}));
   };
@@ -34,7 +41,7 @@
     const navigationMs = enabled && !away ? Math.max(0, until - now()) : 0;
     const recoveryMs = enabled && !away ? Math.max(0, recoveryUntil - now()) : 0;
     document.dispatchEvent(new CustomEvent('facefix-status', {detail: JSON.stringify({
-      schema: 1, guardVersion:'1.6.1', enabled, away, navigationMs, recoveryMs,
+      schema: 1, guardVersion:'1.6.4', enabled, away, navigationMs, recoveryMs,
       wasDiscarded:document.wasDiscarded === true,
       pageLoadType:performance.getEntriesByType?.('navigation')?.[0]?.type || 'unknown',
       navigationAPI:typeof window.navigation === 'object',
@@ -46,8 +53,11 @@
   document.addEventListener('facefix-settings', event => {
     if (typeof event.detail === 'boolean') {
       enabled = event.detail;
-      if (!enabled) anchor = null;
-      if (!enabled) trace('guard-ended', {reason:'disabled'});
+      if (!enabled) {
+        anchor = null;
+        stopFeedTracking();
+        trace('guard-ended', {reason:'disabled'});
+      }
     }
   });
   document.addEventListener('facefix-diagnostics-settings', event => {
@@ -56,9 +66,8 @@
   // The isolated settings script also answers this to avoid injection-order races.
   document.dispatchEvent(new Event('facefix-ready'));
 
-  const articles = () => [...document.querySelectorAll(
-    '[role="main"] [role="article"], [role="feed"] [role="article"], [role="main"] article, [data-pagelet^="FeedUnit_"]'
-  )];
+  const articleSelector = '[role="main"] [role="article"], [role="feed"] [role="article"], [role="main"] article, [data-pagelet^="FeedUnit_"]';
+  const articles = () => [...document.querySelectorAll(articleSelector)];
   function postKey(article) {
     for (const link of article.querySelectorAll('a[href]')) {
       let url;
@@ -74,7 +83,59 @@
     }
     return null;
   }
+  function stopFeedTracking() {
+    if (feedFrame !== null) cancelAnimationFrame(feedFrame);
+    feedFrame = null;
+    feedAnchor = null;
+    nextFeedLookup = 0;
+  }
+  function trackFeed() {
+    feedFrame = null;
+    if (!enabled || away || document.hidden || feedURL !== location.href ||
+        now() - lastInputAt >= 4000 || (window.visualViewport?.scale ?? 1) !== 1) {
+      stopFeedTracking();
+      return;
+    }
+    const scroller = document.scrollingElement;
+    if (!scroller) {
+      stopFeedTracking();
+      return;
+    }
+    let rect = feedAnchor?.node.isConnected ? feedAnchor.node.getBoundingClientRect() : null;
+    const y = scrollY;
+    const height = scroller.scrollHeight;
+    const width = innerWidth;
+    if (rect && y > 150 && feedAnchor.width === width && Math.abs(rect.height - feedAnchor.postHeight) < 2) {
+      // Document coordinates exclude the user's scroll. A negative delta plus
+      // matching document shrink is evidence of a collapse above this post.
+      const shift = rect.top + y - feedAnchor.documentTop;
+      const target = y + shift;
+      if (shift <= -16 && feedAnchor.height - height >= -shift - 2 && target >= 0 &&
+          y < height - scroller.clientHeight - 2 && postKey(feedAnchor.node) === feedAnchor.key) {
+        window.scrollTo({top: target, behavior: 'instant'});
+        rect = feedAnchor.node.getBoundingClientRect();
+      }
+    }
+    if (!rect || rect.bottom <= 0 || rect.top >= innerHeight || rect.height < 80) {
+      feedAnchor = null;
+      if (y > 150 && now() >= nextFeedLookup) {
+        nextFeedLookup = now() + 100;
+        for (const fraction of [0.3, 0.5, 0.7]) {
+          const node = document.elementFromPoint(width / 2, innerHeight * fraction)?.closest(articleSelector);
+          const key = node && postKey(node);
+          if (!key) continue;
+          rect = node.getBoundingClientRect();
+          if (rect.height < 80) continue;
+          feedAnchor = {node, key};
+          break;
+        }
+      }
+    }
+    if (feedAnchor) Object.assign(feedAnchor, {documentTop: rect.top + scrollY, postHeight: rect.height, height, width});
+    feedFrame = requestAnimationFrame(trackFeed);
+  }
   function leaving(reason) {
+    stopFeedTracking();
     if (!away) {
       position = scrollY;
       const candidates = enabled ? articles() : [];
@@ -192,6 +253,16 @@
     anchor = null;
     away = false;
     cancelAnimationFrame(frame);
+    if (needsFeedAnchoring && enabled && (event.type === 'touchstart' || event.type === 'touchmove') &&
+        event.touches.length === 1 && (home(location) || /^\/groups\/[^/]+\/?$/.test(location.pathname))) {
+      if (feedFrame === null || feedURL !== location.href) {
+        stopFeedTracking();
+        feedURL = location.href;
+        feedFrame = requestAnimationFrame(trackFeed);
+      }
+    } else {
+      stopFeedTracking();
+    }
   }
   for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'touchmove', 'click']) {
     window.addEventListener(type, userInput, {capture: true, passive: true});

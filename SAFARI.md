@@ -17,18 +17,29 @@ The earlier iOS1.5.0(3) and Mac1.5.0(4) builds are processed and superseded; the
 original archives and receipts remain outside this checkout. Before a future
 requested update, inspect Apple's current builds and choose unused numbers.
 
-The current source candidate is **1.6.1/build7**, not uploaded. It broadens app-bar
-detection to dedicated bottom flex footers with plain-text controls, requests
-Facebook subdomain access from Open Messages, and canonicalizes legacy mobile
-inbox links. Phone clicks into Messages use a new desktop document request
-instead of retaining the feed's mobile SPA state. See `SAFARI-ACCEPTANCE.md` for
-the candidate's verification limits; the user's signed-in screenshots exposed
-gaps that the1.6.0 fixture/smoke checks had not covered.
-Its signed iOS archive and locally exported IPA are in
-`build/TestFlight-1.6.1/ios-build7/`; signature, identities, versions and all24
-runtime resource hashes are verified. The preparation receipt and remaining
-account checks are in `artifacts/facefix-1.6.1/prepared.json`. Upload and rollout
-remain separate from this local preparation.
+The current iOS release is **1.6.2 (8)**, uploaded once, processed and verified
+**Testing** in **Facefix Beta** on October 26, 2026. Apple build ID is
+`0435d283-016d-4de6-b615-2d801fa2a89f`. Mac remains 1.6.0 (6). The local receipts
+and Testing proof are in
+`artifacts/facefix-1.6.2/`. The signed corrected archive and local IPA are in
+`build/TestFlight-1.6.2/ios-build8-r2/`; signatures, identities, versions and all
+24 audited runtime resource hashes are verified. The earlier local `ios-build8/`
+package was superseded before upload and must not be uploaded.
+
+Version 1.6.2 handles Messenger's exact `/d` and `/d/` mobile handoff, discarding
+its temporary query/hash on the way to `www.facebook.com/messages/`. It requests
+both Facebook and Messenger origins from Open Messages so Safari can redirect
+between them. A bounded fallback recovers a previously loaded Meta error page
+on that route. Real iPhone Safari QA confirms the sanitized legacy entry reaches
+the clean Facebook login/messages flow. Signed-in inbox behavior remains
+unverified; see `SAFARI-ACCEPTANCE.md` for evidence and remaining account checks.
+
+The prior iOS 1.6.1 (7) release added bottom flex-footer app-bar detection,
+Facebook subdomain access, desktop document entry and legacy mobile inbox
+canonicalization. Its receipts/archive remain in `artifacts/facefix-1.6.1/` and
+`build/TestFlight-1.6.1/ios-build7/`. Preserve all accepted builds and never
+reupload them. The signed-in report exposed a `/d/` route and two-host permission
+gap that the prior login smoke did not cover.
 
 The unpublished Messenger prototype used another identity. Its code has been
 adapted into Facefix; do not ship a second containing app or replace Facefix's

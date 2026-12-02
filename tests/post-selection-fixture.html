@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post text selection fixture</title>
+<style>
+  body { font: 20px/1.6 system-ui; margin: 24px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .native-text { pointer-events: none; }
+  [data-mcomponent="TextArea"] { position: relative; }
+  .cover { position: absolute; inset: 0; }
+  a, button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+</style>
+<main>
+  <div data-type="vscroller">
+    <div data-tracking-duration-id="fixture">
+      <div data-mcomponent="TextArea">
+        <div class="native-text"><span id="mobile-copy">Wildflowers cover the hillside.</span></div>
+        <span id="decoration" class="cover" data-visualcompletion="ignore" aria-hidden="true"></span>
+      </div>
+      <button id="reaction" type="button">React</button>
+    </div>
+  </div>
+  <article role="article">
+    <div data-ad-preview="message">
+      <span id="comet-copy" style="user-select: none">The lake is quiet today.</span>
+      <a id="post-link" href="#lake">More about the lake</a>
+      <div id="editor" contenteditable="true">Keep this draft</div>
+    </div>
+  </article>
+  <div id="outside" data-ad-preview="message">Unrelated text</div>
+</main>
+</html>

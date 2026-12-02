@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feed collapse fixture</title>
+<style>
+  html { overflow-anchor: none; }
+  body { margin: 0; font: 18px system-ui; }
+  article { height: 520px; padding: 24px; box-sizing: border-box; border-bottom: 1px solid; }
+  #blocked { height: 420px; }
+  #tail { height: 450px; }
+</style>
+<main role="main">
+  <div role="feed">
+    <article role="article"><a href="/posts/first">First post</a></article>
+    <article role="article" id="blocked">Sponsored card</article>
+    <article role="article" id="reading"><a href="/posts/reading">Post being read</a></article>
+    <article role="article"><a href="/posts/next">Next post</a></article>
+    <article role="article" id="tail"><a href="/posts/later">Later post</a></article>
+  </div>
+</main>

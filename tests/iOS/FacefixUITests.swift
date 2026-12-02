@@ -1,7 +1,7 @@
 import XCTest
 
 // Run on a dedicated, unsigned-in simulator after installing the native app and
-// opening https://www.facebook.com/messages/ with simctl openurl. No messages sent.
+// opening https://www.messenger.com/d/ with simctl openurl. No messages sent.
 final class FacefixUITests: XCTestCase {
     func testSafariDesktopIdentity() throws {
         continueAfterFailure = false
@@ -65,6 +65,32 @@ final class FacefixUITests: XCTestCase {
         }
         XCTAssertTrue(activeIdentity, safari.debugDescription)
         attach("Desktop Identity Active", app: safari)
+
+        // Open Messages has now requested both Messenger and Facebook access.
+        // Exercise the reported legacy route as a real navigation.
+        if safari.buttons["Done"].exists { safari.buttons["Done"].firstMatch.tap() }
+        let address = safari.textFields["TabBarItemTitle"]
+        XCTAssertTrue(address.waitForExistence(timeout: 10), safari.debugDescription)
+        address.tap()
+        let urlField = safari.textFields["URL"]
+        XCTAssertTrue(urlField.waitForExistence(timeout: 5), safari.debugDescription)
+        let legacyURL = "https://www.messenger.com/d/?browser_name=MobileSafari&mb=fixture-token&source=mtouch_diode"
+        if safari.buttons["Clear text"].exists { safari.buttons["Clear text"].tap() }
+        else { urlField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: (urlField.value as? String ?? "").count)) }
+        urlField.typeText(legacyURL)
+        XCTAssertEqual(urlField.value as? String, legacyURL, "Safari must submit the exact regression URL")
+        urlField.typeText("\n")
+        let login = safari.webViews.staticTexts["Log into Facebook"].firstMatch
+        XCTAssertTrue(login.waitForExistence(timeout: 30), safari.debugDescription)
+        if safari.toolbars.buttons["Done"].exists { safari.toolbars.buttons["Done"].tap() }
+        address.tap()
+        let landing = try XCTUnwrap(URL(string: urlField.value as? String ?? ""))
+        XCTAssertEqual(landing.host, "www.facebook.com")
+        XCTAssertTrue(["/login.php", "/login", "/login/", "/messages", "/messages/"].contains(landing.path),
+                      "Unexpected legacy-entry destination: \(landing.host ?? "unknown")\(landing.path)")
+        XCTAssertFalse(landing.query?.contains("mb=") ?? false)
+        print("Legacy /d entry resolved to \(landing.host ?? "unknown")\(landing.path)")
+        attach("Legacy Entry Redirected", app: safari)
     }
 
     private func allowCurrentWebsite(_ safari: XCUIApplication) {

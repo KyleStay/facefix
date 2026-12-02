@@ -1,0 +1,29 @@
+/* The mobile TextArea and older article bodies both contain readable post text. */
+html[data-facefix-post-selection] :is(
+  :is(article, [role~="article"], [data-pagelet^="FeedUnit_"])
+    :is([data-ad-preview="message"], [data-ad-comet-preview="message"], [data-testid="post_message"], .userContent, .story_body_container),
+  [data-type="vscroller"] [data-tracking-duration-id] [data-mcomponent="TextArea"] .native-text
+) {
+  &, & :is(span, p, div, strong, em, b, i, li) {
+    &:not(:is(a, button, input, textarea, select, label, [role~="button"], [role~="link"], [role~="textbox"], [contenteditable]) *,
+      [contenteditable], [tabindex], [role~="button"], [role~="link"], [role~="textbox"]) {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
+  }
+}
+
+/* Let iOS hit the actual glyphs in the mobile rendering layer. */
+html[data-facefix-post-selection] [data-type="vscroller"] [data-tracking-duration-id]
+  [data-mcomponent="TextArea"] .native-text:not(:is(a, button, [role~="link"], [role~="button"], [contenteditable]) *) {
+  pointer-events: auto !important;
+}
+
+/* Empty, explicitly decorative siblings may sit above the text. */
+html[data-facefix-post-selection] [data-type="vscroller"] [data-tracking-duration-id]
+  [data-mcomponent="TextArea"] > .native-text ~ [aria-hidden="true"][data-visualcompletion="ignore"]:empty:not(
+    [tabindex], [role], [data-action-id], [data-focusable="true"], [onclick], [contenteditable]
+  ) {
+  pointer-events: none !important;
+}
